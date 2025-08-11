@@ -1,0 +1,66 @@
+<div class="find-doctor">
+  <header class="main-header">
+    Search for a provider
+  </header>
+  <form [formGroup]="form" (ngSubmit)="search()">
+    <div class="form-row">
+      <div class="field" style="margin-right:2.5rem;">
+        <label>Specialty</label>
+        <input formControlName="specialty" placeholder="e.g. Cardiology" autocomplete="off"
+          (focus)="showAutocomplete = filteredSpecialties.length > 0"
+          (blur)="hideAutocomplete()"
+        />
+        <div *ngIf="showAutocomplete" class="autocomplete-list">
+          <div *ngFor="let s of filteredSpecialties" class="autocomplete-item" (mousedown)="selectSpecialty(s)">{{ s }}</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Network</label>
+        <select formControlName="plan">
+          <option value="" disabled>Select plan</option>
+          <option *ngFor="let p of plans" [value]="p">{{ p }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ZIP Code</label>
+        <select formControlName="zipcode">
+          <option value="" disabled>Select ZIP</option>
+          <option *ngFor="let z of zipCodes" [value]="z">{{ z }}</option>
+        </select>
+      </div>
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Searching…' : 'Search' }}
+      </button>
+    </div>
+  </form>
+
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+  <div class="results" *ngIf="doctors.length">
+    <div class="card" *ngFor="let d of doctors; let i = index" (click)="openDoctorPopup(d, i)">
+      <div class="card-header">
+        <img class="doctor-img" [src]="getDoctorImg(i)" alt="Doctor" />
+        <h3>{{ d.name }}</h3>
+      </div>
+      <p><strong>Specialty:</strong> {{ d.specialty }}</p>
+      <p><strong>Plan:</strong> {{ d.plan }}</p>
+      <p><strong>ZIP:</strong> {{ d.zipcode }}</p>
+    </div>
+
+    <div class="doctor-popup" *ngIf="showPopup">
+      <div class="popup-content animate-popup">
+        <span class="close-btn" (click)="closeDoctorPopup()">&times;</span>
+        <img class="doctor-img-large" [src]="getDoctorImg(selectedDoctorIndex)" alt="Doctor" />
+        <h2>{{ selectedDoctor?.name }}</h2>
+        <p><strong>Specialty:</strong> {{ selectedDoctor?.specialty }}</p>
+        <p><strong>Plan:</strong> {{ selectedDoctor?.plan }}</p>
+        <p><strong>ZIP:</strong> {{ selectedDoctor?.zipcode }}</p>
+      </div>
+      <div class="popup-backdrop" (click)="closeDoctorPopup()"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !doctors.length && !errorMsg" class="no-results">
+    No doctors found.
+  </div>
+</div>
